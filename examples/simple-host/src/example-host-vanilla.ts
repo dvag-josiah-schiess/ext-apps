@@ -10,13 +10,6 @@ import {
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
-import { LoggingMessageNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
-import {
-  McpUiOpenLinkRequestSchema,
-  McpUiMessageRequestSchema,
-  McpUiSizeChangeNotificationSchema,
-} from "@modelcontextprotocol/ext-apps";
 
 const SANDBOX_PROXY_URL = new URL("http://localhost:8081/sandbox.html");
 
@@ -26,18 +19,18 @@ window.addEventListener("load", async () => {
     version: "1.0.0",
   });
   const mcpServerUrl = new URL("http://localhost:3001/mcp");
-  console.log("[Client] Attempting SSE connection to", mcpServerUrl.href);
-  try {
-    await client.connect(new SSEClientTransport(mcpServerUrl));
-    console.log("[Client] SSE connection successful");
-  } catch (error) {
-    console.warn(
-      "[Client] SSE connection failed, falling back to HTTP:",
-      error,
-    );
-    await client.connect(new StreamableHTTPClientTransport(mcpServerUrl));
-    console.log("[Client] HTTP connection successful");
-  }
+  console.log("[Client] Connecting to MCP server at", mcpServerUrl.href);
+
+  await client.connect(
+    new StreamableHTTPClientTransport(mcpServerUrl, {
+      requestInit: {
+        headers: {
+          Accept: "application/json, text/event-stream",
+        },
+      },
+    }),
+  );
+  console.log("[Client] Connected successfully");
 
   const tools = Object.fromEntries(
     (await client.listTools()).tools.map((t) => [t.name, t]),

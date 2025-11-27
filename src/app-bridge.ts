@@ -1,5 +1,5 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { ZodLiteral, ZodObject } from "zod";
+import { ZodLiteral, ZodObject } from "zod/v4";
 
 import { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import {
@@ -173,10 +173,11 @@ export class AppBridge extends Protocol<Request, Notification, Result> {
   private async _oninitialize(
     request: McpUiInitializeRequest,
   ): Promise<McpUiInitializeResult> {
-    const requestedVersion = request.params.protocolVersion;
+    const params = request.params!;
+    const requestedVersion = params.protocolVersion;
 
-    this._appCapabilities = request.params.appCapabilities;
-    this._appInfo = request.params.appInfo;
+    this._appCapabilities = params.appCapabilities;
+    this._appInfo = params.appInfo;
 
     const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(
       requestedVersion,
@@ -201,10 +202,10 @@ export class AppBridge extends Protocol<Request, Notification, Result> {
     });
   }
   sendToolResult(params: McpUiToolResultNotification["params"]) {
-    return this.notification(<McpUiToolResultNotification>{
+    return this.notification({
       method: "ui/notifications/tool-result",
       params,
-    });
+    } as McpUiToolResultNotification);
   }
 
   sendSandboxResourceReady(
@@ -221,10 +222,10 @@ export class AppBridge extends Protocol<Request, Notification, Result> {
     options?: RequestOptions,
   ) {
     return this.request(
-      <McpUiResourceTeardownRequest>{
+      {
         method: "ui/resource-teardown",
         params,
-      },
+      } as McpUiResourceTeardownRequest,
       McpUiResourceTeardownResultSchema,
       options,
     );

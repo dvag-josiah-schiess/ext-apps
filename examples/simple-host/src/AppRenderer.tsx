@@ -135,6 +135,7 @@ export const AppRenderer = (props: AppRendererProps) => {
 
     const setup = async () => {
       try {
+        console.log("[AppRenderer] Setting up sandbox proxy iframe at:", sandboxProxyUrl.href);
         const { iframe, onReady } =
           await setupSandboxProxyIframe(sandboxProxyUrl);
 
@@ -145,7 +146,9 @@ export const AppRenderer = (props: AppRendererProps) => {
           containerRef.current.appendChild(iframe);
         }
 
+        console.log("[AppRenderer] Waiting for sandbox proxy ready...");
         await onReady;
+        console.log("[AppRenderer] Sandbox proxy is ready");
 
         if (!mounted) return;
 
@@ -207,12 +210,14 @@ export const AppRenderer = (props: AppRendererProps) => {
         // Step 4: NOW connect (triggers MCP initialization handshake)
         // IMPORTANT: Pass iframe.contentWindow as BOTH target and source to ensure
         // this proxy only responds to messages from its specific iframe
+        console.log("[AppRenderer] Connecting AppBridge to sandbox proxy iframe...");
         await appBridge.connect(
           new PostMessageTransport(
             iframe.contentWindow!,
             iframe.contentWindow!,
           ),
         );
+        console.log("[AppRenderer] AppBridge connected");
 
         if (!mounted) return;
 

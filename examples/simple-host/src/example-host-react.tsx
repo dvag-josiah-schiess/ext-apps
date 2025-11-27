@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { AppRenderer, AppRendererProps } from "../src/AppRenderer";
-import { AppBridge } from "../../../dist/src/app-bridge";
 
 const SANDBOX_PROXY_URL = new URL("http://localhost:8081/sandbox.html");
 
@@ -40,23 +38,20 @@ function ExampleApp() {
 
         const mcpServerUrl = new URL("http://localhost:3001/mcp");
         console.log(
-          "[React Host] Attempting SSE connection to",
+          "[React Host] Connecting to MCP server at",
           mcpServerUrl.href,
         );
 
-        try {
-          await newClient.connect(new SSEClientTransport(mcpServerUrl));
-          console.log("[React Host] SSE connection successful");
-        } catch (err) {
-          console.warn(
-            "[React Host] SSE connection failed, falling back to HTTP:",
-            err,
-          );
-          await newClient.connect(
-            new StreamableHTTPClientTransport(mcpServerUrl),
-          );
-          console.log("[React Host] HTTP connection successful");
-        }
+        await newClient.connect(
+          new StreamableHTTPClientTransport(mcpServerUrl, {
+            requestInit: {
+              headers: {
+                Accept: "application/json, text/event-stream",
+              },
+            },
+          }),
+        );
+        console.log("[React Host] Connected successfully");
 
         if (!mounted) return;
 

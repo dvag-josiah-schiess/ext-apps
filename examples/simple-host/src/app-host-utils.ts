@@ -15,14 +15,17 @@ export async function setupSandboxProxyIframe(sandboxProxyUrl: URL): Promise<{
   iframe.style.backgroundColor = "transparent";
   iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
 
+  console.log("[app-host-utils] Setting up sandbox proxy iframe listener");
+
   const onReady = new Promise<void>((resolve, _reject) => {
     const initialListener = async (event: MessageEvent) => {
+      console.log("[app-host-utils] Received postMessage:", event.data, "from source:", event.source === iframe.contentWindow ? "iframe" : "other");
       if (event.source === iframe.contentWindow) {
         if (
           event.data &&
-          event.data.method ===
-            McpUiSandboxProxyReadyNotificationSchema.shape.method._def.value
+          event.data.method === "ui/notifications/sandbox-proxy-ready"
         ) {
+          console.log("[app-host-utils] Received sandbox-proxy-ready notification!");
           window.removeEventListener("message", initialListener);
           resolve();
         }
@@ -31,6 +34,7 @@ export async function setupSandboxProxyIframe(sandboxProxyUrl: URL): Promise<{
     window.addEventListener("message", initialListener);
   });
 
+  console.log("[app-host-utils] Setting iframe src to:", sandboxProxyUrl.href);
   iframe.src = sandboxProxyUrl.href;
 
   return { iframe, onReady };
